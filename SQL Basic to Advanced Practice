@@ -1,0 +1,271 @@
+-- ============================================================
+-- PROJECT 1: SQL BASIC TO ADVANCED PRACTICE
+-- Author: Latika Chauhan
+-- GitHub: https://github.com/Latikachauhan
+-- Database: PostgreSQL | Tool: pgAdmin 4
+--
+-- Run this file in a NEW practice database.
+-- If you already created these tables, remove them first or use
+-- a separate database. UPDATE and DELETE examples are at the end.
+-- ============================================================
+
+-- 1. TABLE SETUP
+CREATE TABLE employees (
+    employee_id INT PRIMARY KEY,
+    employee_name VARCHAR(100),
+    department VARCHAR(50),
+    salary NUMERIC(10,2),
+    age INT,
+    city VARCHAR(50),
+    joining_date DATE
+);
+
+INSERT INTO employees VALUES
+(1, 'Rahul', 'IT', 45000, 25, 'Delhi', '2022-01-15'),
+(2, 'Priya', 'HR', 35000, 24, 'Mumbai', '2021-03-10'),
+(3, 'Amit', 'Finance', 55000, 28, 'Delhi', '2020-06-20'),
+(4, 'Neha', 'IT', 60000, 27, 'Pune', '2021-09-12'),
+(5, 'Rohan', 'Marketing', 40000, 26, 'Mumbai', '2023-02-18'),
+(6, 'Anjali', 'Finance', 50000, 29, 'Pune', '2022-05-25'),
+(7, 'Vikas', 'IT', 70000, 30, 'Delhi', '2019-11-05'),
+(8, 'Sneha', 'HR', 38000, 25, 'Jaipur', '2023-07-14'),
+(9, 'Karan', 'Marketing', 48000, 28, 'Delhi', '2022-10-08'),
+(10, 'Meera', 'IT', 65000, 26, 'Mumbai', '2020-12-01');
+
+CREATE TABLE departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(50),
+    location VARCHAR(50)
+);
+
+INSERT INTO departments VALUES
+(1, 'IT', 'Delhi'),
+(2, 'HR', 'Mumbai'),
+(3, 'Finance', 'Pune'),
+(4, 'Marketing', 'Jaipur');
+
+-- 2. BASIC QUERIES
+-- Q1: Display all employees
+SELECT * FROM employees;
+
+-- Q2: Display selected columns
+SELECT employee_name, department, salary FROM employees;
+
+-- Q3: Employees in the IT department
+SELECT * FROM employees WHERE department = 'IT';
+
+-- Q4: Employees earning more than 45000
+SELECT employee_name, salary FROM employees WHERE salary > 45000;
+
+-- Q5: Employees living in Delhi
+SELECT * FROM employees WHERE city = 'Delhi';
+
+-- Q6: Sort employees by salary, highest first
+SELECT * FROM employees ORDER BY salary DESC;
+
+-- Q7: Top three highest-paid employees
+SELECT employee_name, salary
+FROM employees ORDER BY salary DESC LIMIT 3;
+
+-- Q8: Employees aged from 25 to 30
+SELECT * FROM employees WHERE age BETWEEN 25 AND 30;
+
+-- Q9: Names beginning with A
+SELECT * FROM employees WHERE employee_name LIKE 'A%';
+
+-- Q10: Employees in IT or HR
+SELECT * FROM employees WHERE department IN ('IT', 'HR');
+
+-- Q11: Employees not in IT
+SELECT * FROM employees WHERE department <> 'IT';
+
+-- Q12: Employees who joined on or after 2022-01-01
+SELECT * FROM employees WHERE joining_date >= DATE '2022-01-01';
+
+-- 3. AGGREGATE FUNCTIONS AND GROUPING
+-- Q13: Total employee count
+SELECT COUNT(*) AS total_employees FROM employees;
+
+-- Q14: Average salary
+SELECT ROUND(AVG(salary), 2) AS average_salary FROM employees;
+
+-- Q15: Highest and lowest salary
+SELECT MAX(salary) AS highest_salary, MIN(salary) AS lowest_salary
+FROM employees;
+
+-- Q16: Total payroll
+SELECT SUM(salary) AS total_payroll FROM employees;
+
+-- Q17: Employee count by department
+SELECT department, COUNT(*) AS employee_count
+FROM employees GROUP BY department ORDER BY employee_count DESC;
+
+-- Q18: Average salary by department
+SELECT department, ROUND(AVG(salary), 2) AS average_salary
+FROM employees GROUP BY department;
+
+-- Q19: Departments with average salary above 45000
+SELECT department, AVG(salary) AS average_salary
+FROM employees GROUP BY department HAVING AVG(salary) > 45000;
+
+-- Q20: Salary statistics by city
+SELECT city, COUNT(*) AS employee_count,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees GROUP BY city ORDER BY average_salary DESC;
+
+-- 4. CASE EXPRESSIONS
+-- Q21: Categorise salaries
+SELECT employee_name, salary,
+       CASE
+           WHEN salary >= 60000 THEN 'High'
+           WHEN salary >= 40000 THEN 'Medium'
+           ELSE 'Low'
+       END AS salary_band
+FROM employees;
+
+-- Q22: Categorise employee age
+SELECT employee_name, age,
+       CASE
+           WHEN age < 25 THEN 'Under 25'
+           WHEN age <= 28 THEN '25 to 28'
+           ELSE 'Above 28'
+       END AS age_group
+FROM employees;
+
+-- 5. SUBQUERIES
+-- Q23: Employees earning above the overall average
+SELECT employee_name, salary
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+
+-- Q24: Employees earning below the overall average
+SELECT employee_name, salary
+FROM employees
+WHERE salary < (SELECT AVG(salary) FROM employees);
+
+-- Q25: Second-highest distinct salary
+SELECT DISTINCT salary
+FROM employees ORDER BY salary DESC OFFSET 1 LIMIT 1;
+
+-- Q26: Employee(s) receiving the highest salary
+SELECT * FROM employees
+WHERE salary = (SELECT MAX(salary) FROM employees);
+
+-- 6. JOINS
+-- Q27: INNER JOIN
+SELECT e.employee_name, e.department, d.location
+FROM employees e
+INNER JOIN departments d
+    ON e.department = d.department_name;
+
+-- Q28: LEFT JOIN
+SELECT e.employee_name, d.department_name, d.location
+FROM employees e
+LEFT JOIN departments d
+    ON e.department = d.department_name;
+
+-- Q29: RIGHT JOIN
+SELECT e.employee_name, d.department_name
+FROM employees e
+RIGHT JOIN departments d
+    ON e.department = d.department_name;
+
+-- Q30: FULL OUTER JOIN
+SELECT e.employee_name, d.department_name
+FROM employees e
+FULL OUTER JOIN departments d
+    ON e.department = d.department_name;
+
+-- 7. WINDOW FUNCTIONS
+-- Q31: Rank employees by salary
+SELECT employee_name, salary,
+       RANK() OVER (ORDER BY salary DESC) AS salary_rank
+FROM employees;
+
+-- Q32: Dense rank employees by salary
+SELECT employee_name, salary,
+       DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_salary_rank
+FROM employees;
+
+-- Q33: Rank employees within each department
+SELECT employee_name, department, salary,
+       DENSE_RANK() OVER (
+           PARTITION BY department ORDER BY salary DESC
+       ) AS department_salary_rank
+FROM employees;
+
+-- Q34: Department payroll on each employee row
+SELECT employee_name, department, salary,
+       SUM(salary) OVER (PARTITION BY department) AS department_payroll
+FROM employees;
+
+-- Q35: Running payroll total
+SELECT employee_id, employee_name, salary,
+       SUM(salary) OVER (
+           ORDER BY employee_id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_payroll
+FROM employees;
+
+-- 8. DATE FUNCTIONS
+-- Q36: Extract joining year
+SELECT employee_name, EXTRACT(YEAR FROM joining_date) AS joining_year
+FROM employees;
+
+-- Q37: Employees who joined during 2022
+SELECT * FROM employees
+WHERE joining_date >= DATE '2022-01-01'
+  AND joining_date < DATE '2023-01-01';
+
+-- 9. DATA QUALITY CHECKS
+-- Q38: Find duplicate employee names
+SELECT employee_name, COUNT(*) AS occurrences
+FROM employees GROUP BY employee_name HAVING COUNT(*) > 1;
+
+-- Q39: Find blank or NULL employee names
+SELECT * FROM employees
+WHERE employee_name IS NULL OR TRIM(employee_name) = '';
+
+-- Q40: Check for duplicate employee IDs (normally prevented by the primary key)
+SELECT employee_id, COUNT(*)
+FROM employees GROUP BY employee_id HAVING COUNT(*) > 1;
+
+-- 10. BUSINESS QUESTIONS
+-- Q41: Highest-paid employee in each department
+SELECT employee_name, department, salary
+FROM (
+    SELECT employee_name, department, salary,
+           RANK() OVER (
+               PARTITION BY department ORDER BY salary DESC
+           ) AS salary_rank
+    FROM employees
+) AS ranked
+WHERE salary_rank = 1;
+
+-- Q42: Each employee's percentage of total payroll
+SELECT employee_name, salary,
+       ROUND(100.0 * salary / SUM(salary) OVER (), 2) AS payroll_percentage
+FROM employees;
+
+-- Q43: Department payroll summary
+SELECT department, COUNT(*) AS headcount,
+       SUM(salary) AS total_payroll,
+       ROUND(AVG(salary), 2) AS average_salary
+FROM employees GROUP BY department ORDER BY total_payroll DESC;
+
+-- 11. DATA MODIFICATION EXAMPLES
+-- Q44: Update one employee's salary (changes the sample data)
+-- UPDATE employees SET salary = 50000 WHERE employee_id = 1;
+
+-- Q45: Delete one employee (changes the sample data)
+-- DELETE FROM employees WHERE employee_id = 10;
+
+-- Q46: Trim whitespace in employee names (changes the sample data)
+-- UPDATE employees SET employee_name = TRIM(employee_name);
+
+-- ============================================================
+-- END OF PROJECT 1
+-- Topics: SELECT, filtering, sorting, aggregates, GROUP BY,
+-- HAVING, CASE, subqueries, joins, window functions, dates,
+-- data-quality checks and data modification.
+-- ============================================================
